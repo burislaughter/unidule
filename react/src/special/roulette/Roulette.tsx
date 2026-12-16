@@ -13,7 +13,7 @@ function Roulette() {
   const [rouletteRotate, setRouletteRotate] = useState(0);
 
   // PhaserGame コンポーネントへの参照 (ゲームとシーンが公開されます)
-  const phaserRef = useRef();
+  const phaserRef = useRef<any>(null);
   const [spritePosition, setSpritePosition] = useState({ x: 0, y: 0, angle:0 });
 
   type UniMen = Record<

@@ -1,5 +1,5 @@
 import { CircularProgress } from "@mui/material";
-import { ReactNode, VFC } from "react";
+import { FC, ReactNode } from "react";
 import { useAuth } from "react-oidc-context";
 import { useLocation } from "react-router-dom";
 
@@ -12,7 +12,7 @@ type Props = {
 /**
  * 認証ありのRouteガード
  */
-export const RouteAuthGuard: VFC<Props> = ({ component }) => {
+export const RouteAuthGuard: FC<Props> = ({ component }) => {
   // 認証情報にアクセスするためのhook
   const auth = useAuth();
   const location = useLocation();

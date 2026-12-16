@@ -2,6 +2,7 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
+  line-clamp: 6; /* 一行以上は省略 */
   -webkit-line-clamp: 6; /* 一行以上は省略 */
   margin-left: 8px !important;
   margin-right: 8px !important;

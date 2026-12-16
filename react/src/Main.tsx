@@ -29,7 +29,7 @@ dayjs.extend(timezone)
 dayjs.tz.setDefault("Asia/Tokyo");
 
 
-const buildDate = "2025.12.10";
+const buildDate = "2026.11.10";
 
 export const getChannelInfo = (cis: any[], item: any): any => {
   const cid = channelParams[item.channel];
@@ -77,6 +77,7 @@ function Main() {
   const [tabSelect, setTabSelect] = useState("1");
   const [systemStatus, setSystemStatus] = useState("");
   const [informations, setInformations] = useState<any[]>([]);
+  const [permanentItems, setPermanentItems] = useState<any[]>([]);
 
   // 予定表ツイート
   const [scheduleTweet, setScheduleTweetList] = useState<any[]>([]);
@@ -94,10 +95,10 @@ function Main() {
   const [scheduleTweetListMaster, setScheduleTweetListMaster] = useState<any[]>([]);
 
   // コールバック中に参照したいのでrefオブジェクトを作成
-  const videoTodayListRef = React.useRef<any[]>();
-  const videoFutureLListRef = React.useRef<any[]>();
-  const videoArchiveListRef = React.useRef<any[]>();
-  const scheduleTweetListRef = React.useRef<any[]>();
+  const videoTodayListRef = React.useRef<any[]>(undefined);
+  const videoFutureLListRef = React.useRef<any[]>(undefined);
+  const videoArchiveListRef = React.useRef<any[]>(undefined);
+  const scheduleTweetListRef = React.useRef<any[]>(undefined);
   videoTodayListRef.current = videoTodayListMaster;
   videoFutureLListRef.current = videoFutureListMaster;
   videoArchiveListRef.current = videoArchiveListMaster;
@@ -346,8 +347,32 @@ function Main() {
       const { data: s_data, status: s_status } = values[3];
       setSystemStatus(s_data.mode);
 
+      // おしらせの中から限定と恒常を分離
       const { data: i_data, status: i_status } = values[4];
-      setInformations(i_data);
+
+      i_data.sort( (a: any, b: any) => {
+        // ソートオーダーが互いにない場合
+        if(a.sortOrder == undefined && b.sortOrder == undefined)
+          return 0;
+        if(a.sortOrder == undefined)
+          return 1;
+        if(b.sortOrder == undefined)
+          return -1;
+
+        return b.sortOrder - a.sortOrder;
+      })
+
+      const i_data_filterd = i_data.filter((item: any) => {
+        const ret = item.isPermanent != true;
+        return ret;
+      });
+      setInformations(i_data_filterd);
+
+      setPermanentItems(i_data.filter((item: any) => {
+          return item.isPermanent == true;
+        }
+      ));
+
 
       setLoaded(true);
       console.log("read ok");
@@ -396,7 +421,7 @@ function Main() {
         <Typography align="center" fontFamily="'RocknRoll One'" mx={1} sx={{ fontSize: "14vw" }}>
           ゆにじゅ～る
         </Typography>
-        <Typography sx={{ textAlign: "right" }}>ゆにれいど！[非公式]ファンメイドスケジューラー</Typography>
+        <Typography sx={{ textAlign: "right", fontSize: "0.9rem" }}>ゆにれいど！[非公式]ファンメイドスケジューラー</Typography>
         <Typography sx={{ textAlign: "right", fontSize: "0.75rem" }}>build {buildDate}</Typography>
         <Typography sx={{ textAlign: "right", fontSize: "0.75rem", marginBottom: "4px" }}>
           お問い合わせ <Link href="https://x.com/unidule_support">@unidule_support</Link>
@@ -518,6 +543,34 @@ function Main() {
                     </Box>
                   );
                 })()}
+              </>
+            )}
+
+            {/* 恒常Voice グッズ */}
+            {permanentItems.length > 0 && (
+              <>
+                <HeaderBox sx={{ backgroundColor: "#84a1ff !important", marginTop: "20px !important", color: "#ffffff  !important" }}>恒常グッズ/ヴォイス</HeaderBox>
+
+                {(function () {
+                  const list = [];
+                  for (let i = 0; i < permanentItems.length; i++) {
+                    const info = permanentItems[i];
+                    list.push(
+                      <Grid key={i} 
+                         container size={{sm:6, md:4, lg:3 }}
+                      >
+                        <InformationCard key={i} title={info.title} detail={info.detail} imgUrl={info.image} url={info.url} startDateTime={info.startAt} isPermanent={true} ></InformationCard>
+                      </Grid>
+                    );
+                  }
+                  return (
+                    <Box sx={{ flexGrow: 1, width: "100%", margin: "20px auto" }}>
+                      <Grid container spacing={4}>
+                        {list}
+                      </Grid>
+                    </Box>
+                  );
+                })()}              
               </>
             )}
 

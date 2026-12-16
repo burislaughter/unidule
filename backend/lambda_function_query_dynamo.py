@@ -274,6 +274,26 @@ def getInformation(target_dt, is_past):
         print('getInformation エラー')
         print(e)
 
+
+################################################################################################
+# DynamoDBにおしらせを追加する
+# item  ... おしらせ情報
+#################################################################################################
+def putInformationOne(item):
+    print('putInformationOne start')
+
+    table = dynamodb.Table('information')
+    try:
+        responce = table.put_item(
+            Item = item
+        )
+        print('putInformationOne finish')    
+        return responce
+    except Exception as e:
+        print('putInformationOne エラー')
+        print(e)
+        return False
+
     
 
 ################################################################################################
@@ -329,7 +349,7 @@ def getVoiceListFromUserId(user_id):
  
 
 ################################################################################################
-# DynamoDBからに音声情報を追加する
+# DynamoDBに音声情報を追加する
 # item  ... voice情報
 #################################################################################################
 def putVoiceOne(item):
@@ -1000,7 +1020,7 @@ def lambda_handler(event, context):
             
         }
     elif pathParam == PATH_PARAMETER_INFORMATION and httpMethod == "GET":
-        print('インフォメーション')
+        print('インフォメーション(おしらせ) GET')
         
         if event['queryStringParameters'] == None: 
             event['queryStringParameters'] = {}
@@ -1020,6 +1040,48 @@ def lambda_handler(event, context):
             'body': json.dumps(items, default=decimal_default_proc, ensure_ascii=False)
             
         }
+    elif pathParam == PATH_PARAMETER_INFORMATION and httpMethod == "POST":
+        print('インフォメーション(おしらせ) POST')
+        
+        if event['queryStringParameters'] == None: 
+            event['queryStringParameters'] = {}
+
+        headers = event['headers']
+        body = event['body'].encode('utf-8')
+
+        environ = {"REQUEST_METHOD": "POST"}
+        bodyObj = json.loads(body)
+
+        # 保存するデータ
+        items = {}
+        items['dummy'] = 'dummy'
+
+        items['detail'] =  bodyObj['detail']
+        items['image'] = bodyObj['image']
+        items['startAt'] = bodyObj['startAt']
+        items['endAt'] = bodyObj['endAt']
+        items['title'] = bodyObj['title']
+        items['channel'] = bodyObj['channel']
+        items['dispStatus'] = bodyObj['dispStatus']
+        items['url'] = bodyObj['url']
+        items['isPermanent'] = bodyObj['isPermanent']
+        items['sortOrder'] = bodyObj['sortOrder']
+
+        json.dumps(items)
+        # DynamoDBに登録
+        addResponce = putInformationOne(items)
+
+        return {
+            'statusCode': 200,
+            'headers': {
+                "Access-Control-Allow-Headers": "Content-Type",
+                "Access-Control-Allow-Origin": '*',
+                "Access-Control-Allow-Methods": "OPTIONS,POST,GET,PUT"
+            },
+            'body': json.dumps(addResponce, default=decimal_default_proc, ensure_ascii=False)
+            
+        }    
+
     elif pathParam == PATH_PARAMETER_VOICE and httpMethod == "GET":
         print('音声リスト')
 

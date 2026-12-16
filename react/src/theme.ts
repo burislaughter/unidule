@@ -1,4 +1,4 @@
-import { createTheme } from "@material-ui/core/styles";
+import { createTheme } from "@mui/material/styles";
 
 // サイトのベースとなる独自のテーマを作成する
 const theme = createTheme({
