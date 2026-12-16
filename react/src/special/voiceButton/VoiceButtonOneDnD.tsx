@@ -41,7 +41,7 @@ export const VoiceButtonOneDnD = ({
   const [posY, setPosY] = useState(0);
   const [height, setHeight] = useState(0);
   const [width, setWidth] = useState(0);
-  const targetRef = useRef(null);
+  const targetRef = useRef<HTMLDivElement>(null);
   const refListView = useRef<HTMLDivElement>(null);
   const { getElementProperty } = useGetElementProperty<HTMLDivElement>(targetRef);
 
@@ -75,7 +75,7 @@ export const VoiceButtonOneDnD = ({
 
   return (
     <Box ref={targetRef} sx={{ display: "inline-block" }}>
-      <Box ref={drag} sx={{ display: "inline-block", transform: "translate(0, 0)" }}>
+      <Box ref={(el: HTMLDivElement | null) => { drag(el); }} sx={{ display: "inline-block", transform: "translate(0, 0)" }}>
         <VoiceButtonOne
           filename={filename}
           title={title}

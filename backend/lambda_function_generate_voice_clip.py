@@ -21,7 +21,7 @@ def createResponce(status,messsage):
 
 # 音声抽出用サーバーURL
 # VOICE_SERVER = 'https://unidule.net:34449/'
-VOICE_SERVER = 'https://60.39.85.91:34449/'
+VOICE_SERVER = 'https://180.16.253.153:34449/'
 
 ################################################################################################
 # オンプレ側Youtubeダウンロ―ダー呼び出しを非同期化したもの

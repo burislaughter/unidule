@@ -14,8 +14,9 @@ type Props = {
   detail: string;
 
   startDateTime: string; // 開始時間
-  endDateTime: string; // 終了時間
-  url: string; // キャンペーンページ、ECサイト
+  endDateTime?: string; // 終了時間
+  url: string; // キャンペーンページ、ECサイトなど一次情報のURL
+  isPermanent?: boolean;
 };
 
 const CardContentEx = styled(CardContent)`
@@ -34,6 +35,7 @@ export const InformationCard = ({
   startDateTime,
   endDateTime,
   url,
+  isPermanent,
 }: Props) => {
   let startDateStr = "";
   let startTimeStr = "";
@@ -43,20 +45,10 @@ export const InformationCard = ({
 
   startDateStr = format(new Date(startDateTime), "yyyy年M月d日");
   startTimeStr = format(new Date(startDateTime), "HH:mm");
-  endDateStr = format(new Date(endDateTime), "yyyy年M月d日");
-  endTimeStr = format(new Date(endDateTime), "HH:mm");
-
-  // 配信時間の表示スタイル
-  // const timeStyle =
-  //   status == "live" || status == "upcoming"
-  //     ? {
-  //         fontSize: "1rem",
-  //         color: "#000",
-  //         fontWeight: 700,
-  //       }
-  //     : {
-  //         fontSize: "1rem",
-  //       };
+  if (endDateTime != undefined) {
+    endDateStr = format(new Date(endDateTime), "yyyy年M月d日");
+    endTimeStr = format(new Date(endDateTime), "HH:mm");
+  }
 
   return (
     <Box sx={{ position: "relative" }}>
@@ -81,13 +73,16 @@ export const InformationCard = ({
               </Typography>
 
               {startDateTimeStateStr}
-              <Typography component="span" sx={{ marginRight: "2px", fontSize: "1.0rem", fontWeight: 600 }}>
-                {endDateStr}
-              </Typography>
-
-              <Typography component="span" sx={{ marginRight: "2px", fontSize: "0.8rem", color: "#333" }}>
-                {endTimeStr}
-              </Typography>
+              {!isPermanent && ( 
+                <>
+                  <Typography component="span" sx={{ marginRight: "2px", fontSize: "1.0rem", fontWeight: 600 }}>
+                    {endDateStr}
+                  </Typography>
+                  <Typography component="span" sx={{ marginRight: "2px", fontSize: "0.8rem", color: "#333" }}>
+                    {endTimeStr}
+                  </Typography>
+                </>             
+              )}
             </Typography>
           )}
         </CardContentEx>

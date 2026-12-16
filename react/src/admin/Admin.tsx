@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { Box, Link, InputLabel, Input, Button, Typography, TextField, Select, MenuItem, CircularProgress, Stack, Tab } from "@mui/material";
+import { Box, Link, InputLabel, Input, Button, Typography, TextField, Select, MenuItem, CircularProgress, Stack, Tab, RadioGroup, FormControlLabel, Radio, Divider } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { URL_BASE, UniMen, channelParams } from "../const";
@@ -11,12 +11,14 @@ import { TabPanelEx } from "../styled";
 import { TabContext, TabList } from "@mui/lab";
 import { SiSlack } from "react-icons/si";
 import { FaYoutube } from "react-icons/fa";
+import { margin } from "@mui/system";
 
 const VIDEO_ONE_URL = URL_BASE + "video";
 const AUTH_URL = URL_BASE + "auth";
 const VIDEO_FORCE_UPDATE = URL_BASE + "video_force_update";
 const CHAT_SEARCH_URL = URL_BASE + "chat_search";
 const SCHEDULE_TWEET = URL_BASE + "schedule_tweet";
+const INFORMATION_URL = URL_BASE + "information";
 
 type loginCredentials = {
   userName: string;
@@ -42,6 +44,17 @@ function Admin() {
   const [tweetUrl, setTweetUrl] = useState("");
   const [addTweetUrlResult,setAddTweetUrlResult] = useState((<Box>...</Box>));
 
+  const [informationDetail, setInformationDetail] = useState("");
+  const [informationImage, setInformationImage] = useState("");
+  const [informationStartAt, setInformationStartAt] = useState("");
+  const [informationEndAt, setInformationEndAt] = useState("");
+  const [informationTitle, setInformationTitle] = useState("");
+  const [informationChannel, setInformationChannel] = useState("");
+  const [informationDispStatus, setInformationDispStatus] = useState("");
+  const [informationUrl, setInformationUrl] = useState("");
+  const [addInformationResult,setAddInformationResult] = useState((<Box>...</Box>));
+  const [informationIsPermanent, setInformationIsPermanent] = useState(false);
+  const [informationSortOrder, setInformationSortOrder] = useState(0);
 
   axios.defaults.headers.post["Content-Type"] = "application/json;charset=utf-8";
   axios.defaults.headers.post["Access-Control-Allow-Origin"] = "*";
@@ -134,6 +147,10 @@ function Admin() {
   const handleChannelChange = (e: any) => {
     setChannel(e.target.value);
   };
+  const handleInformationChannelChange = (e: any) => {
+    setInformationChannel(e.target.value);
+  };
+
 
   useEffect(() => {
     const src = "admin" + ":" + "#dCZ3jA*D/i$";
@@ -202,8 +219,13 @@ function Admin() {
             const v = video[0];
             // 動画情報があるなら
             const itemElm = [];
-            const start = v["liveStreamingDetails"]["actualStartTime"];
-            // v["startAt"];
+            let start = v["liveStreamingDetails"]["actualStartTime"];
+
+            // UTCの T が含まれる
+            if(start.indexOf("T") != -1){
+              start = start.replace("T"," ").replace("Z","")
+            }
+
             const startDt = new Date(start);
 
             for (let item in items) {
@@ -293,6 +315,7 @@ function Admin() {
 
   }, [tweetUrl]);    
 
+
   /****************************************************************************************
    * 配信予定の削除
    ****************************************************************************************/
@@ -320,24 +343,76 @@ function Admin() {
       });
   }, [tweetUrl]);    
 
+  const convertUTC2JST = (target:string) => {
+    const time = new Date(target);
+    // time.setHours(time.getHours() - 9);
+    return time.toISOString();
+  }
+
+  /****************************************************************************************
+   * おしらせの追加
+   ****************************************************************************************/
+  const addInformation = useCallback(() => {
+    axios.defaults.headers.post["Content-Type"] = "application/json;charset=utf-8";
+    axios.defaults.headers.post["Access-Control-Allow-Origin"] = "*";
+
+    // JST-UTC変換
+    const startAtUtc = convertUTC2JST(informationStartAt);
+    const endAtUtc = convertUTC2JST(informationEndAt);
+
+
+    // URL
+    const body = {
+      // チャンネル
+      channel: informationChannel,
+      // タイトル
+      title: informationTitle,
+      // 詳細
+      detail: informationDetail,
+      // 画像
+      image: informationImage,
+      // URL
+      url: informationUrl,
+      // 開始日時
+      startAt: startAtUtc,
+      // 終了日時
+      endAt: endAtUtc,
+      // 表示ステータス
+      dispStatus: informationDispStatus,
+      // 恒常
+      isPermanent: informationIsPermanent,
+      // 表示順
+      sortOrder: informationSortOrder,
+    };
+
+    const axiosInstance = axios.create({
+      withCredentials: false,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    axiosInstance
+      .post(INFORMATION_URL, body)
+      .then((response) => {
+        console.log(response.data);
+        setAddInformationResult(<Box>OK!</Box>)
+      })
+      .catch((error) => {
+        // エラーハンドリング
+        console.log(error);
+        setAddInformationResult((<Box>Error!</Box>))
+      });    
+
+  }, [informationChannel, informationTitle, informationDetail, informationImage, informationUrl, informationStartAt, informationEndAt, informationDispStatus, informationIsPermanent, informationSortOrder]);    
+
+
   /****************************************************************************************
    * タブ変更のハンドリング
    ****************************************************************************************/
   const onChangeTab = (event: React.SyntheticEvent, newValue: string) => {
     setTabSelect(newValue);
-
-    if (newValue == "1") {
-      // メンバー別ソート
-    } else if (newValue == "2") {
-      // カテゴリー別ソート
-      // categorySort();
-    } else if (newValue == "3") {
-      // 予定追加
-    }
   };
-
-
-
 
   const channelInfo = Object.keys(channelParams)
     .filter((x) => channelParams[x].type == "member")
@@ -365,7 +440,7 @@ function Admin() {
   const MenuItems = () => {
     const list = Object.keys(channelParams).map((key, index) => {
       const c = channelParams[key];
-      return <MenuItem value={key}>{c.name}</MenuItem>;
+      return <MenuItem value={key} key={key}>{c.name}</MenuItem>;
     });
     return list;
   };
@@ -397,6 +472,7 @@ function Admin() {
                 <Tab label="スケジュール" value="1" />
                 <Tab label="チャット" value="2" />
                 <Tab label="予定追加" value="3" />
+                <Tab label="おしらせ" value="4" />
               </TabList>
             </Box>
             <TabPanelEx value="1">
@@ -461,6 +537,59 @@ function Admin() {
               </Box>
             </TabPanelEx>
 
+            <TabPanelEx value="4">
+              <Box sx={{ marginLeft: "4px", marginBottom: "16px" }}>
+                <Typography sx={{ backgroundColor: "#FF0042", textAlign: "center", color: "#FFF" }}>おしらせ追加</Typography>
+
+                <Box>
+                  <InputLabel id="channel-select">チャンネル</InputLabel>
+                  <Select labelId="information-simple-select-label" id="information-simple-select" value={informationChannel} label="チャンネル" onChange={handleInformationChannelChange}>
+                    {MenuItems()}
+                  </Select>
+                </Box>
+
+
+                <InputLabel>タイトル</InputLabel>
+                <Input id="タイトル" onChange={(event) => setInformationTitle(event.target.value)} sx={{width:"500px"}}/>
+                <InputLabel>詳細</InputLabel>
+                <TextField  id="詳細" onChange={(event) => setInformationDetail(event.target.value)} sx={{width:"500px"} } multiline />
+                <InputLabel>画像</InputLabel>
+                <Input id="画像" onChange={(event) => setInformationImage(event.target.value)} sx={{width:"500px"}}/>
+                <InputLabel>URL</InputLabel>
+                <Input id="URL" onChange={(event) => setInformationUrl(event.target.value)} sx={{width:"500px"}}/>
+                <InputLabel>開始日時</InputLabel>
+                <Input id="開始日時" onChange={(event) => setInformationStartAt(event.target.value)} sx={{width:"500px"}}/>
+                <InputLabel>終了日時</InputLabel>
+                <Input id="終了日時" onChange={(event) => setInformationEndAt(event.target.value)} sx={{width:"500px"}}/>
+                <InputLabel>表示ステータス</InputLabel>
+                <Input id="表示ステータス(upcoming/none)" onChange={(event) => setInformationDispStatus(event.target.value)} sx={{width:"500px"}}/>
+
+                <InputLabel>恒常:{informationIsPermanent}</InputLabel>
+                <RadioGroup
+                  aria-labelledby="恒常(true/false)"
+                  defaultValue="false"
+                  name="radio-buttons-group"
+                  row 
+                  value={informationIsPermanent ?? ""} 
+                  onChange={(event) => setInformationIsPermanent(event.target.value == 'true')}
+                >
+                  <FormControlLabel value="false" control={<Radio />} label="限定" />
+                  <FormControlLabel value="true" control={<Radio />} label="恒常" />
+                </RadioGroup>
+                
+                <InputLabel>表示順</InputLabel>
+                <Input id="表示順" onChange={(event) => setInformationSortOrder(Number(event.target.value))} sx={{width:"500px"}}/>
+
+                <Divider sx={{ my: 1 }} />
+                <Button variant="contained" onClick={addInformation} sx={{ backgroundColor: "#FFE54C", color: "#000", margin:"20px"}}>
+                  追加
+                </Button>
+
+                <Box>
+                  {addInformationResult}
+                </Box>
+              </Box>
+            </TabPanelEx>
 
 
           </TabContext>

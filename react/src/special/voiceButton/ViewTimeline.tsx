@@ -42,9 +42,9 @@ export const ViewTimeline = ({ voiceButtonList, voDataList, ciDataList, volume, 
   const [playList, setPlayList] = useState<VoiceButtonRect[]>([]);
   const [audioPlayer, setAudioPlayer] = useState<any>([]);
 
-  const leftAreaRef = useRef(null);
+  const leftAreaRef = useRef<HTMLDivElement>(null);
   const { getElementProperty: getElementPropertyLeft } = useGetElementProperty<HTMLDivElement>(leftAreaRef);
-  const rightAreaRef = useRef(null);
+  const rightAreaRef = useRef<HTMLDivElement>(null);
   const { getElementProperty: getElementPropertyRight } = useGetElementProperty<HTMLDivElement>(rightAreaRef);
   const playStepRef = useRef(0);
 
@@ -441,7 +441,7 @@ export const ViewTimeline = ({ voiceButtonList, voDataList, ciDataList, volume, 
         )}
       </Box>
       <Stack direction="row" sx={{ marginTop: "0px" }}>
-        <Box ref={dropSrc} sx={{ width: "50%" }}>
+        <Box ref={(el: HTMLDivElement | null) => { dropSrc(el); }} sx={{ width: "50%" }}>
           <Box sx={{ width: "100%" }} ref={leftAreaRef}>
             {voiceButtonList?.map((x) => {
               const name = x.key;
@@ -523,7 +523,7 @@ export const ViewTimeline = ({ voiceButtonList, voDataList, ciDataList, volume, 
 
         {/* <DragLayer /> */}
         <Box ref={rightAreaRef} sx={{ margin: 0, width: "50%" }}>
-          <Box ref={drop} sx={{ width: "100%", backgroundColor: "#Fcc", height: "100%", minHeight: "200px", position: "relative" }}>
+          <Box ref={(el: HTMLDivElement | null) => { drop(el); }} sx={{ width: "100%", backgroundColor: "#Fcc", height: "100%", minHeight: "200px", position: "relative" }}>
             {playList?.map((x, index) => {
               const vo = voDataList.find((v) => {
                 return v.uid == x.uid;

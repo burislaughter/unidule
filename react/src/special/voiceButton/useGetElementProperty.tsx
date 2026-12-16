@@ -4,7 +4,7 @@ import { RefObject, useCallback } from "react";
 type DOMRectProperty = keyof Omit<DOMRect, "toJSON">;
 
 // RefObjectの型は div, span, p, input などのさまざまなHTML要素に対応できるようにextendsで制限をかけつつ抽象化
-export const useGetElementProperty = <T extends HTMLElement>(elementRef: RefObject<T>) => {
+export const useGetElementProperty = <T extends HTMLElement>(elementRef: RefObject<T | null>) => {
   const getElementProperty = useCallback(
     (targetProperty: DOMRectProperty): number => {
       const clientRect = elementRef.current?.getBoundingClientRect();

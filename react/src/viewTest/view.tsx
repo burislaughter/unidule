@@ -22,7 +22,7 @@ function ViewTest() {
 
       <Box sx={{ width: "200px", height: "200px", backgroundColor: "#FCC" }}>
         <Typography>DragArea</Typography>
-        <Button variant="contained" ref={dragRef} disableRipple>
+        <Button variant="contained" ref={(el: HTMLButtonElement | null) => { dragRef(el); }} disableRipple>
           Button
         </Button>
       </Box>
